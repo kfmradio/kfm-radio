@@ -6,8 +6,8 @@
   "scope": "/kfm-radio/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1e1f1e",
-  "theme_color": "#1e1f1e",
+  "background_color": "#1a3357",
+  "theme_color": "#1a3357",
   "icons": [
     {
       "src": "icon_fond_fonce.png",
