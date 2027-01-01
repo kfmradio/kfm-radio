@@ -1,10 +1,40 @@
 'use strict';
 
-/* Google Analytics */
+/* Google Analytics: loaded only after the visitor accepts. */
+const GA_ID = 'G-WYVKVN6LBV';
 window.dataLayer = window.dataLayer || [];
 function gtag() { window.dataLayer.push(arguments); }
-gtag('js', new Date());
-gtag('config', 'G-WYVKVN6LBV');
+
+function startAnalytics() {
+  window['ga-disable-' + GA_ID] = false;
+  if (document.getElementById('ga-script')) return;
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+  const script = document.createElement('script');
+  script.id = 'ga-script';
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.append(script);
+}
+
+function stopAnalytics() {
+  window['ga-disable-' + GA_ID] = true;
+  document.cookie.split(';').forEach(c => {
+    const name = c.split('=')[0].trim();
+    if (name.startsWith('_ga')) document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname;
+    if (name.startsWith('_ga')) document.cookie = name + '=; Max-Age=0; path=/';
+  });
+}
+
+function readConsent() {
+  try { return localStorage.getItem('kfm-consent'); } catch (e) { return null; }
+}
+
+function setConsent(choice) {
+  try { localStorage.setItem('kfm-consent', choice); } catch (e) { /* asked again next time */ }
+  document.getElementById('consent').hidden = true;
+  if (choice === 'yes') startAnalytics(); else stopAnalytics();
+}
 
 const LOGO_SRC = 'icon_fond_fonce.png';
 const STREAM_URL = 'https://play.radioking.io/kfmkpopyourlife';
@@ -100,7 +130,7 @@ function sendVote(type) {
 }
 
 function share() {
-  const url = 'https://kfm-radio.com';
+  const url = 'https://kfmradio.github.io/kfm-radio/';
   if (navigator.share) {
     navigator.share({ title: 'KFM Radio', text: 'Listen to KFM Radio — K-Pop Your Life!', url })
       .catch(err => console.log(err));
@@ -269,11 +299,19 @@ $('btn-play').addEventListener('click', togglePlay);
 $('btn-dislike').addEventListener('click', () => sendVote(-1));
 $('btn-like').addEventListener('click', () => sendVote(1));
 $('btn-share').addEventListener('click', share);
+$('consent-yes').addEventListener('click', () => setConsent('yes'));
+$('consent-no').addEventListener('click', () => setConsent('no'));
+$('btn-privacy').addEventListener('click', () => { $('consent').hidden = false; });
 $('volume-ctrl').addEventListener('input', e => {
   e.target.style.setProperty('--v', e.target.value * 100 + '%');
   if (audioStream) audioStream.volume = parseFloat(e.target.value);
 });
 document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => switchTab(n)));
+
+const consent = readConsent();
+if (consent === 'yes') startAnalytics();
+else if (consent === 'no') stopAnalytics();
+else $('consent').hidden = false;
 
 updateMetadata();
 setInterval(updateMetadata, 15000);

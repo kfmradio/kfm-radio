@@ -1,6 +1,6 @@
 /* KFM Radio: always loads the newest version, keeps a copy for offline use.
    Only handles KFM's own files; the stream and other services are left alone. */
-const CACHE = 'kfm-v4';
+const CACHE = 'kfm-v5';
 const ASSETS = ['./', 'app.js', 'manifest.json', 'icon_fond_fonce.png', 'baloo2-latin.woff2', 'baloo2-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
